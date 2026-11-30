@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Little Surprise ♥</title>
+  <style>
+    :root {
+      --bg-top: #ffeef2;
+      --bg-bottom: #fff6ea;
+      --pink-main: #ff758f;
+      --pink-dark: #c9184a;
+      --pink-light: #ffb3c1;
+      --wood: #b07d4f;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      max-width: 500px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 60px 20px 50px;
+    }
+
+    /* Ambient Particles */
+    .ambient-heart {
+      position: absolute;
+      color: var(--pink-main);
+      opacity: 0.4;
+      pointer-events: none;
+      animation: drift 6s linear infinite;
+    }
+
+    @keyframes drift {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+      20% { opacity: 0.5; }
+      80% { opacity: 0.5; }
+      100% { transform: translateY(-120px) rotate(25deg); opacity: 0; }
+    }
+
+    /* Envelope Target */
+    .target-area {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 2;
+    }
+
+    .envelope {
+      position: relative;
+      width: 150px;
+      height: 100px;
+      background: #fff;
+      border: 3px solid var(--pink-main);
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(255, 117, 143, 0.25);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: transform 0.3s var(--ease);
+    }
+
+    .envelope::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 72px solid transparent;
+      border-right: 72px solid transparent;
+      border-top: 55px solid var(--pink-light);
+      transform-origin: top;
+      transition: transform 0.5s var(--ease);
+    }
+
+    .envelope-seal {
+      position: relative;
+      z-index: 2;
+      font-size: 26px;
+      color: var(--pink-dark);
+      transition: transform 0.3s var(--ease);
+    }
+
+    .stage.is-won .envelope {
+      transform: scale(1.08);
+    }
+
+    .stage.is-won .envelope::before {
+      transform: rotateX(180deg);
+    }
+
+    .label-surprise {
+      margin-top: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--pink-dark);
+      letter-spacing: 0.5px;
+    }
+
+    /* Floating Hearts on Win */
+    .cat-heart {
+      position: absolute;
+      font-size: 22px;
+      z-index: 3;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .stage.is-won .cat-heart {
+      opacity: 1;
+      animation: floatHeart 1.8s ease-in-out infinite;
+    }
+
+    @keyframes floatHeart {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-16px) scale(1.15); }
+    }
+
+    /* Flying Arrow */
+    .arrow {
+      position: absolute;
+      bottom: 115px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 6px;
+      height: 75px;
+      background: var(--wood);
+      border-radius: 3px;
+      z-index: 4;
+      pointer-events: none;
+      transition: transform 0.05s linear;
+    }
+
+    .arrow::before {
+      content: '♥';
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 20px;
+      color: var(--pink-dark);
+    }
+
+    .arrow.is-flying {
+      transition: bottom 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+      bottom: calc(100vh - 150px);
+    }
+
+    /* Bow Area */
+    .bow-area {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: grab;
+      z-index: 5;
+      touch-action: none;
+    }
+
+    .bow-area:active {
+      cursor: grabbing;
+    }
+
+    .bow-svg {
+      width: 140px;
+      height: 70px;
+      overflow: visible;
+    }
+
+    .hint {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #8a5a65;
+      animation: hintPulse 2s infinite;
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 0.95; }
+    }
+
+    /* Letter Modal Window */
+    .window {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 20, 28, 0.45);
+      backdrop-filter: blur(5px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 20;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.92);
+      transition: opacity 0.4s ease, transform 0.55s var(--ease), visibility 0.4s;
+    }
+
+    .window.is-open {
+      opacity: 1;
+      transform: scale(1);
+      visibility: visible;
+    }
+
+    .letter-card {
+      background: linear-gradient(180deg, #ffffff 0%, #fff5f7 100%);
+      border: 2px solid var(--pink-light);
+      border-radius: 20px;
+      max-width: 420px;
+      width: 100%;
+      padding: 34px 28px;
+      box-shadow: 0 20px 50px rgba(201, 24, 74, 0.22);
+      text-align: left;
+      position: relative;
+    }
+
+    .letter-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .letter-card h2 {
+      color: var(--pink-dark);
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .pulse-heart {
+      font-size: 22px;
+      animation: beat 1.2s infinite;
+    }
+
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.25); }
+    }
+
+    .letter-body p {
+      color: #4a2c35;
+      font-size: 15px;
+      line-height: 1.75;
+      margin-bottom: 16px;
+    }
+
+    .letter-closing {
+      color: var(--pink-dark);
+      font-weight: 600;
+      font-size: 15.5px;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .letter-footer {
+      text-align: center;
+    }
+
+    .btn-close {
+      background: var(--pink-main);
+      color: #fff;
+      border: none;
+      padding: 11px 28px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(255, 117, 143, 0.35);
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .btn-close:hover {
+      background: var(--pink-dark);
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <!-- Target Envelope -->
+    <div class="target-area" id="target">
+      <div class="envelope">
+        <span class="envelope-seal">♥</span>
+      </div>
+      <div class="label-surprise">♥ A Little Surprise ♥</div>
+      <span class="cat-heart" style="top: -15px; left: -20px;">💗</span>
+      <span class="cat-heart" style="top: -25px; right: -20px; animation-delay: 0.4s;">💖</span>
+      <span class="cat-heart" style="bottom: 15px; right: -28px; animation-delay: 0.8s;">💕</span>
+    </div>
+
+    <!-- Arrow -->
+    <div class="arrow" id="arrow"></div>
+
+    <!-- Bow Controller -->
+    <div class="bow-area" id="bowArea">
+      <svg class="bow-svg" viewBox="0 0 140 70">
+        <!-- Bow Wood -->
+        <path d="M 10 20 Q 70 -10 130 20" fill="none" stroke="#b07d4f" stroke-width="7" stroke-linecap="round" />
+        <!-- Bow String -->
+        <path id="bowString" d="M 10 20 Q 70 20 130 20" fill="none" stroke="#7f5539" stroke-width="2" />
+      </svg>
+      <div class="hint">Hold to draw the bow - release to shoot ♡ ♥</div>
+    </div>
+  </div>
+
+  <!-- Letter Modal -->
+  <div class="window" id="letterWindow">
+    <div class="letter-card">
+      <div class="letter-header">
+        <h2>Hi, baby!</h2>
+        <span class="pulse-heart">❤️</span>
+      </div>
+      <div class="letter-body">
+        <p>
+          I just wanna say na miss na miss na kita. I wish I could see you right now and spend time with you. I miss being with you, kahit yung simpleng moments lang natin. I hope you know na mahal na mahal kita. I'm always happy and thankful na ikaw yung kasama ko sa journey na 'to.
+        </p>
+        <div class="letter-closing">
+          I love you so much, baby. I can't wait to see you again. ❤️
+        </div>
+      </div>
+      <div class="letter-footer">
+        <button class="btn-close" id="resetBtn">Shoot Again ♥</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const stage = document.getElementById('stage');
+    const bowArea = document.getElementById('bowArea');
+    const bowString = document.getElementById('bowString');
+    const arrow = document.getElementById('arrow');
+    const letterWindow = document.getElementById('letterWindow');
+    const resetBtn = document.getElementById('resetBtn');
+
+    let isDrawing = false;
+    let startY = 0;
+    let pullDistance = 0;
+    let hasShot = false;
+
+    // Generate subtle background hearts
+    for (let i = 0; i < 14; i++) {
+      const heart = document.createElement('div');
+      heart.className = 'ambient-heart';
+      heart.textContent = '♥';
+      heart.style.left = Math.random() * 100 + '%';
+      heart.style.top = (30 + Math.random() * 60) + '%';
+      heart.style.fontSize = (10 + Math.random() * 10) + 'px';
+      heart.style.animationDelay = (Math.random() * 5) + 's';
+      stage.appendChild(heart);
+    }
+
+    function startDraw(y) {
+      if (hasShot) return;
+      isDrawing = true;
+      startY = y;
+    }
+
+    function moveDraw(y) {
+      if (!isDrawing || hasShot) return;
+      pullDistance = Math.max(0, Math.min(45, y - startY));
+      const controlY = 20 + pullDistance * 1.3;
+      bowString.setAttribute('d', `M 10 20 Q 70 ${controlY} 130 20`);
+      arrow.style.transform = `translate(-50%, ${pullDistance * 0.7}px)`;
+    }
+
+    function releaseDraw() {
+      if (!isDrawing || hasShot) return;
+      isDrawing = false;
+
+      // Snap string back
+      bowString.setAttribute('d', 'M 10 20 Q 70 20 130 20');
+
+      if (pullDistance > 15) {
+        hasShot = true;
+        arrow.style.transform = 'translateX(-50%)';
+        arrow.classList.add('is-flying');
+
+        setTimeout(() => {
+          stage.classList.add('is-won');
+        }, 420);
+
+        setTimeout(() => {
+          letterWindow.classList.add('is-open');
+        }, 900);
+      } else {
+        arrow.style.transform = 'translateX(-50%)';
+      }
+      pullDistance = 0;
+    }
+
+    // Mouse Events
+    bowArea.addEventListener('mousedown', (e) => startDraw(e.clientY));
+    window.addEventListener('mousemove', (e) => moveDraw(e.clientY));
+    window.addEventListener('mouseup', releaseDraw);
+
+    // Touch Events (Mobile support)
+    bowArea.addEventListener('touchstart', (e) => startDraw(e.touches[0].clientY));
+    window.addEventListener('touchmove', (e) => moveDraw(e.touches[0].clientY));
+    window.addEventListener('touchend', releaseDraw);
+
+    // Reset
+    resetBtn.addEventListener('click', () => {
+      letterWindow.classList.remove('is-open');
+      stage.classList.remove('is-won');
+      arrow.classList.remove('is-flying');
+      arrow.style.transform = 'translateX(-50%)';
+      hasShot = false;
+    });
+  </script>
+</body>
+</html>
